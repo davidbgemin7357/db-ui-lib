@@ -148,11 +148,23 @@ export class DbDataTableComponent<T extends DataTableRow = DataTableRow> impleme
   }
 
   get summaryEndItems(): DataTableSummaryConfig[] {
-    return this.summary.filter((s) => (s.position ?? 'end') === 'end' && this.isNumberColumn(s.column ?? ''));
+    return this.summary.filter((s) => (s.position ?? 'end') === 'end' && this.isSummaryEligible(s));
   }
 
   get summaryOutOfTableItems(): DataTableSummaryConfig[] {
-    return this.summary.filter((s) => (s.position ?? 'end') === 'out-of-table' && this.isNumberColumn(s.column ?? ''));
+    return this.summary.filter((s) => (s.position ?? 'end') === 'out-of-table' && this.isSummaryEligible(s));
+  }
+
+  /** Una columna numerica se puede resumir tal cual. Una de texto solo si el consumidor dice
+   * de donde sale el numero (value o valueProperty) o como pintarlo (formatter): sin eso se
+   * sumaria texto formateado. */
+  private isSummaryEligible(config: DataTableSummaryConfig): boolean {
+    return (
+      config.value !== undefined ||
+      !!config.valueProperty ||
+      !!config.formatter ||
+      this.isNumberColumn(config.column ?? '')
+    );
   }
 
   private isNumberColumn(dataProperty: string): boolean {
@@ -169,8 +181,11 @@ export class DbDataTableComponent<T extends DataTableRow = DataTableRow> impleme
   public getSummaryText(config: DataTableSummaryConfig): string {
     const value = this.computeSummaryValue(config);
     const summaryType = config.summaryType ?? 'sum';
-    const formattedValue =
-      summaryType === 'count' ? String(value) : value.toFixed(this.getColumnDecimals(config.column ?? ''));
+    const formattedValue = config.formatter
+      ? config.formatter(value)
+      : summaryType === 'count'
+        ? String(value)
+        : value.toFixed(this.getColumnDecimals(config.column ?? ''));
 
     const format = config.format ?? '';
     return format ? format.replace('{}', formattedValue) : formattedValue;
@@ -182,7 +197,9 @@ export class DbDataTableComponent<T extends DataTableRow = DataTableRow> impleme
   }
 
   private computeSummaryValue(config: DataTableSummaryConfig): number {
-    const column = config.column ?? '';
+    if (config.value !== undefined) return config.value;
+
+    const column = config.valueProperty ?? config.column ?? '';
     const summaryType = config.summaryType ?? 'sum';
 
     if (summaryType === 'count') {

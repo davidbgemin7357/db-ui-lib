@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { DbDataTableComponent } from './db-data-table.component';
-import { DataTableAction, DataTableRow, SelectableRowsConfig } from './db-data-table.interface';
+import {
+  DataTableAction,
+  DataTableRow,
+  DataTableSummaryConfig,
+  SelectableRowsConfig,
+} from './db-data-table.interface';
 import { DataTableColumn } from './db-data-table.types';
 
 interface TestRow extends DataTableRow {
@@ -293,6 +298,39 @@ describe('DbDataTableComponent', () => {
       expect(fixture.componentInstance.gridTemplateColumns).toBe(
         'minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 2fr)',
       );
+    });
+  });
+
+  describe('summary', () => {
+    function crearConSummary(summary: DataTableSummaryConfig[]) {
+      const fixture = createFixture();
+      fixture.componentRef.setInput('columns', columns);
+      fixture.componentRef.setInput('data', createRows());
+      fixture.componentRef.setInput('summary', summary);
+      fixture.detectChanges();
+      return fixture.componentInstance;
+    }
+
+    it('debe sumar una columna numerica con sus decimales', () => {
+      const component = crearConSummary([{ column: 'amount', format: 'Total: {}' }]);
+      expect(component.getSummaryTextForColumn('amount')).toBe('Total: 4700.50');
+    });
+
+    it('debe ignorar una columna de texto sin value, valueProperty ni formatter', () => {
+      const component = crearConSummary([{ column: 'name' }]);
+      expect(component.summaryEndItems.length).toBe(0);
+    });
+
+    it('debe agregar sobre valueProperty en una columna de texto', () => {
+      const component = crearConSummary([{ column: 'name', valueProperty: 'amount', summaryType: 'max' }]);
+      expect(component.getSummaryTextForColumn('name')).toBe('3000');
+    });
+
+    it('debe mostrar el value precalculado sin agregar las filas, pasado por formatter', () => {
+      const component = crearConSummary([
+        { column: 'name', value: 3725, formatter: (v) => `${v} seg`, format: 'Total: {}' },
+      ]);
+      expect(component.getSummaryTextForColumn('name')).toBe('Total: 3725 seg');
     });
   });
 

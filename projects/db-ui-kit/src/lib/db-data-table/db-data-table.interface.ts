@@ -44,6 +44,16 @@ export interface DataTableSummaryConfig {
   summaryType?: DataTableSummaryType;
   position?: DataTableSummaryPosition;
   format?: string;
+  /** Valor ya calculado por el consumidor. Si viene, la tabla no agrega nada y solo lo
+   * muestra: es el caso del paginado de servidor, donde en memoria solo esta la pagina
+   * visible y el total del filtro tiene que llegar del backend. */
+  value?: number;
+  /** Propiedad numerica cruda sobre la que se agrega, cuando la columna visible es un texto
+   * ya formateado (p. ej. columna "tiempoTotalTexto", valor "nSegundosTotal"). Por defecto,
+   * `column`. */
+  valueProperty?: string;
+  /** Formatea el resultado (duraciones, moneda...). Se aplica antes de `format`. */
+  formatter?: (value: number) => string;
 }
 
 export interface DataTableStatusCell {

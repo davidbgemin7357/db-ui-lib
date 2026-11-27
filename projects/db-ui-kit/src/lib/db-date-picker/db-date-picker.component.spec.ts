@@ -89,14 +89,14 @@ describe('DbDatePickerComponent', () => {
     const fixture = TestBed.createComponent(DbDatePickerComponent);
     fixture.componentInstance.id = 'test-date-picker-early';
 
-    expect(() => fixture.componentInstance.writeValue('11/07/2026')).not.toThrow();
+    expect(() => fixture.componentInstance.writeValue('2026-07-11')).not.toThrow();
   });
 
   it('should update the displayed date on ngOnChanges for a valid single-mode value', () => {
     const fixture = createComponent('single');
     const component = fixture.componentInstance;
 
-    component.value = '11/07/2026';
+    component.value = '2026-07-11';
     component.ngOnChanges({
       value: new SimpleChange(undefined, component.value, false),
     });
