@@ -14,7 +14,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import flatpickr from 'flatpickr';
-import { Spanish } from 'flatpickr/dist/l10n/es';
+import { Spanish } from 'flatpickr/dist/l10n/es.js';
 import { DbDatePickerDateFormat, DbDatePickerMode, DbDatePickerValue } from './db-date-picker.types';
 import {
   DbDatePickerRangeValue,
